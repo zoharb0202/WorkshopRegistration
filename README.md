@@ -11,7 +11,7 @@ EX1 (the plain IntelliJ project) is kept in the history under the tag `EX1-Vanil
 
 ## Setup: installing the API jars into the local repository
 
-The API jars (`model-2.0.jar`, `logic-2.0.jar`) and the tester (`workshop-tester-2.0.jar`) are not on Maven Central,
+The API jars (`model-2.0.jar`, `logic-2.0.jar`) and the testers (`workshop-tester-2.0.jar`, `workshop-tester-3.0.jar`) are not on Maven Central,
 so they have to be installed into the local repository (`.m2`) once on every computer the project is built on.
 The jars are in the `lib` folder. Run these commands from the root folder of the project:
 
@@ -19,6 +19,7 @@ The jars are in the `lib` folder. Run these commands from the root folder of the
 mvn install:install-file -Dfile=lib/model-2.0.jar -DgroupId=patmal.workshops -DartifactId=model -Dversion=2.0 -Dpackaging=jar -DgeneratePom=true
 mvn install:install-file -Dfile=lib/logic-2.0.jar -DgroupId=patmal.workshops -DartifactId=logic -Dversion=2.0 -Dpackaging=jar -DgeneratePom=true
 mvn install:install-file -Dfile=lib/workshop-tester-2.0.jar -DgroupId=patmal.workshops -DartifactId=workshop-tester -Dversion=2.0 -Dpackaging=jar -DgeneratePom=true
+mvn install:install-file -Dfile=lib/workshop-tester-3.0.jar -DgroupId=patmal.workshops -DartifactId=workshop-tester -Dversion=3.0 -Dpackaging=jar -DgeneratePom=true
 ```
 
 `-DgeneratePom=true` matters: every jar holds a `pom.xml` of its own (under `META-INF/maven`) whose parent,

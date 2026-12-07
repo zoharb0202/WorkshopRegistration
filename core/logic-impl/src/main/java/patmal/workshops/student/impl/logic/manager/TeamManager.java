@@ -4,26 +4,25 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
+import patmal.workshops.api.model.Workshop;
+import patmal.workshops.student.impl.logic.repository.WorkshopRepository;
+import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.model.StudentImpl;
 import patmal.workshops.student.impl.model.TeamImpl;
 import patmal.workshops.student.impl.model.WorkshopImpl;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public class TeamManager
 {
     private static final Logger logger = LogManager.getLogger(TeamManager.class);
 
-    private final Map<Integer, TeamImpl> teams = new LinkedHashMap<Integer, TeamImpl>();
-    private final StudentManager studentManager;
-    private int nextTeamId = 1;
+    private final WorkshopRepository repository;
 
-    public TeamManager(StudentManager studentManager)
+    public TeamManager(WorkshopRepository repository)
     {
-        this.studentManager = studentManager;
+        this.repository = repository;
     }
 
     public TeamImpl createTeam(String name, WorkshopImpl workshop, List<String> members)
@@ -36,7 +35,7 @@ public class TeamManager
         List<Student> teamStudents = new ArrayList<Student>();
         for (String studentId : members)
         {
-            StudentImpl student = studentManager.getStudent(studentId);
+            StudentImpl student = repository.findStudent(studentId);
             if (student == null)
             {
                 throw reject("There is no student with the id '" + studentId + "'");
@@ -52,35 +51,62 @@ public class TeamManager
             teamStudents.add(student);
         }
 
-        TeamImpl team = new TeamImpl(nextTeamId, name, workshop, teamStudents);
+        TeamImpl team = new TeamImpl(repository.nextTeamId(), name, workshop, teamStudents);
         for (Student student : teamStudents)
         {
             ((StudentImpl) student).setTeam(team);
         }
-        teams.put(team.getId(), team);
-        nextTeamId++;
+        repository.saveTeam(team);
         logger.info("Team created: {} in workshop {} with students {}", team, workshop, teamStudents);
         return team;
     }
 
     public TeamImpl getTeam(Integer id)
     {
-        return teams.get(id);
+        return repository.findTeam(id);
     }
 
     public List<Team> getTeams()
     {
-        return new ArrayList<Team>(teams.values());
+        return new ArrayList<Team>(repository.findAllTeams());
     }
 
-    public List<Student> getStudentsOfWorkshop(WorkshopImpl workshop)
+    public List<Student> getStudentsOfWorkshop(Integer workshopId)
     {
         List<Student> result = new ArrayList<Student>();
-        for (TeamImpl team : teams.values())
+        WorkshopImpl workshop = repository.findWorkshop(workshopId);
+        if (workshop == null)
+        {
+            return result;
+        }
+
+        for (TeamImpl team : repository.findAllTeams())
         {
             if (team.getWorkshop() == workshop)
             {
                 result.addAll(team.getStudents());
+            }
+        }
+        return result;
+    }
+
+    public List<Student> getStudentsOfInstructor(String instructorId)
+    {
+        List<Student> result = new ArrayList<Student>();
+        InstructorImpl instructor = repository.findInstructor(instructorId);
+        if (instructor == null)
+        {
+            return result;
+        }
+
+        for (Workshop workshop : instructor.getWorkshops())
+        {
+            for (Student student : getStudentsOfWorkshop(workshop.getId()))
+            {
+                if (!result.contains(student))
+                {
+                    result.add(student);
+                }
             }
         }
         return result;

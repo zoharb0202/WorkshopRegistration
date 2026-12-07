@@ -1,4 +1,4 @@
-package patmal.workshops.student.impl.logic.csv;
+package patmal.workshops.student.impl.logic.manager;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
@@ -6,7 +6,6 @@ import org.apache.commons.csv.CSVRecord;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import patmal.workshops.api.model.Student;
-import patmal.workshops.student.impl.logic.manager.StudentManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -18,14 +17,14 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-public class CsvStudentImporter
+public class ImportManager
 {
-    private static final Logger logger = LogManager.getLogger(CsvStudentImporter.class);
+    private static final Logger logger = LogManager.getLogger(ImportManager.class);
     private static final String[] HEADER = {"id", "name", "email"};
 
     private final StudentManager studentManager;
 
-    public CsvStudentImporter(StudentManager studentManager)
+    public ImportManager(StudentManager studentManager)
     {
         this.studentManager = studentManager;
     }

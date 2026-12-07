@@ -5,30 +5,38 @@ import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
 import patmal.workshops.api.model.Workshop;
-import patmal.workshops.student.impl.logic.csv.CsvStudentImporter;
-import patmal.workshops.student.impl.logic.json.JsonExporter;
+import patmal.workshops.student.impl.logic.manager.ExportManager;
+import patmal.workshops.student.impl.logic.manager.ImportManager;
 import patmal.workshops.student.impl.logic.manager.InstructorManager;
 import patmal.workshops.student.impl.logic.manager.StudentManager;
 import patmal.workshops.student.impl.logic.manager.TeamManager;
 import patmal.workshops.student.impl.logic.manager.WorkshopManager;
+import patmal.workshops.student.impl.logic.repository.InMemoryWorkshopRepository;
+import patmal.workshops.student.impl.logic.repository.WorkshopRepository;
 import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.model.WorkshopImpl;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 
 public class WorkshopSystemImpl implements WorkshopSystem
 {
-    private final InstructorManager instructorManager = new InstructorManager();
-    private final StudentManager studentManager = new StudentManager();
-    private final WorkshopManager workshopManager = new WorkshopManager();
-    private final TeamManager teamManager = new TeamManager(studentManager);
-    private final JsonExporter jsonExporter = new JsonExporter();
-    private final CsvStudentImporter csvStudentImporter = new CsvStudentImporter(studentManager);
+    private final InstructorManager instructorManager;
+    private final StudentManager studentManager;
+    private final WorkshopManager workshopManager;
+    private final TeamManager teamManager;
+    private final ExportManager exportManager;
+    private final ImportManager importManager;
 
     public WorkshopSystemImpl()
     {
+        WorkshopRepository repository = new InMemoryWorkshopRepository();
+        instructorManager = new InstructorManager(repository);
+        studentManager = new StudentManager(repository);
+        workshopManager = new WorkshopManager(repository);
+        teamManager = new TeamManager(repository);
+        exportManager = new ExportManager(repository);
+        importManager = new ImportManager(studentManager);
     }
 
     @Override
@@ -122,58 +130,36 @@ public class WorkshopSystemImpl implements WorkshopSystem
     @Override
     public List<Student> getStudentsOfInstructor(String instructorId)
     {
-        List<Student> result = new ArrayList<Student>();
-        InstructorImpl instructor = instructorManager.getInstructor(instructorId);
-        if (instructor == null)
-        {
-            return result;
-        }
-
-        for (Workshop workshop : instructor.getWorkshops())
-        {
-            for (Student student : teamManager.getStudentsOfWorkshop((WorkshopImpl) workshop))
-            {
-                if (!result.contains(student))
-                {
-                    result.add(student);
-                }
-            }
-        }
-        return result;
+        return teamManager.getStudentsOfInstructor(instructorId);
     }
 
     @Override
     public List<Student> getStudentsOfWorkshop(Integer workshopId)
     {
-        WorkshopImpl workshop = workshopManager.getWorkshop(workshopId);
-        if (workshop == null)
-        {
-            return new ArrayList<Student>();
-        }
-        return teamManager.getStudentsOfWorkshop(workshop);
+        return teamManager.getStudentsOfWorkshop(workshopId);
     }
 
     @Override
     public void exportInstructorsDataToJson(File targetFileName)
     {
-        jsonExporter.exportInstructors(instructorManager.getInstructors(), teamManager.getTeams(), targetFileName);
+        exportManager.exportInstructors(targetFileName);
     }
 
     @Override
     public void exportStudentsDataToJson(File targetFileName)
     {
-        jsonExporter.exportStudents(studentManager.getStudents(), targetFileName);
+        exportManager.exportStudents(targetFileName);
     }
 
     @Override
     public void exportTeamsDataToJson(File targetFileName)
     {
-        jsonExporter.exportTeams(teamManager.getTeams(), targetFileName);
+        exportManager.exportTeams(targetFileName);
     }
 
     @Override
     public List<Student> importStudentDataFromFile(File source)
     {
-        return csvStudentImporter.importStudents(source);
+        return importManager.importStudents(source);
     }
 }

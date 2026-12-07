@@ -3,48 +3,52 @@ package patmal.workshops.student.impl.logic.manager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import patmal.workshops.api.model.Student;
+import patmal.workshops.student.impl.logic.repository.WorkshopRepository;
 import patmal.workshops.student.impl.model.StudentImpl;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public class StudentManager
 {
     private static final Logger logger = LogManager.getLogger(StudentManager.class);
 
-    private final Map<String, StudentImpl> students = new LinkedHashMap<String, StudentImpl>();
+    private final WorkshopRepository repository;
+
+    public StudentManager(WorkshopRepository repository)
+    {
+        this.repository = repository;
+    }
 
     public StudentImpl createStudent(String id, String name, String email)
     {
         InputValidator.checkId(id, "student");
         InputValidator.checkEmail(email, "student");
-        if (students.containsKey(id))
+        if (repository.findStudent(id) != null)
         {
             throw reject("A student with the id '" + id + "' already exists");
         }
 
         StudentImpl student = new StudentImpl(id, name, email);
-        students.put(id, student);
+        repository.saveStudent(student);
         logger.info("Student created: {}", student);
         return student;
     }
 
     public StudentImpl getStudent(String id)
     {
-        return students.get(id);
+        return repository.findStudent(id);
     }
 
     public List<Student> getStudents()
     {
-        return new ArrayList<Student>(students.values());
+        return new ArrayList<Student>(repository.findAllStudents());
     }
 
     public List<Student> getFreeStudents()
     {
         List<Student> freeStudents = new ArrayList<Student>();
-        for (StudentImpl student : students.values())
+        for (StudentImpl student : repository.findAllStudents())
         {
             if (student.isFree())
             {

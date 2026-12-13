@@ -11,14 +11,13 @@ EX1 (the plain IntelliJ project) is kept in the history under the tag `EX1-Vanil
 
 ## Setup: installing the API jars into the local repository
 
-The API jars (`model-2.0.jar`, `logic-2.0.jar`) and the testers (`workshop-tester-2.0.jar`, `workshop-tester-3.0.jar`) are not on Maven Central,
+The API jars (`model-2.0.jar`, `logic-2.0.jar`) and the tester (`workshop-tester-3.0.jar`) are not on Maven Central,
 so they have to be installed into the local repository (`.m2`) once on every computer the project is built on.
 The jars are in the `lib` folder. Run these commands from the root folder of the project:
 
 ```
 mvn install:install-file -Dfile=lib/model-2.0.jar -DgroupId=patmal.workshops -DartifactId=model -Dversion=2.0 -Dpackaging=jar -DgeneratePom=true
 mvn install:install-file -Dfile=lib/logic-2.0.jar -DgroupId=patmal.workshops -DartifactId=logic -Dversion=2.0 -Dpackaging=jar -DgeneratePom=true
-mvn install:install-file -Dfile=lib/workshop-tester-2.0.jar -DgroupId=patmal.workshops -DartifactId=workshop-tester -Dversion=2.0 -Dpackaging=jar -DgeneratePom=true
 mvn install:install-file -Dfile=lib/workshop-tester-3.0.jar -DgroupId=patmal.workshops -DartifactId=workshop-tester -Dversion=3.0 -Dpackaging=jar -DgeneratePom=true
 ```
 
@@ -63,7 +62,7 @@ Unknown ids are not treated as errors: `getX(id)` returns `null` and `getStudent
 | commons-validator | 1.11.0 | logic-impl | compile | e-mail validation |
 | Gson | 2.15.0 | logic-impl | compile | JSON export |
 | commons-csv | 1.14.1 | logic-impl | compile | CSV import (bonus) |
-| workshop-tester | 2.0 | app | test | run by the build (bonus); never packed into the uber jar |
+| workshop-tester | 3.0 | app | test | run by the build (bonus); never packed into the uber jar |
 | maven-assembly-plugin | 3.8.0 | app | - | builds `workshop-cli.jar` (`jar-with-dependencies`) in the `package` phase |
 | exec-maven-plugin | 3.7.0 | app | - | runs the tester in the `verify` phase (bonus) |
 
@@ -95,7 +94,7 @@ and `teams.json` into the current folder.
 ## Running the tester by hand
 
 ```
-java -cp "lib/workshop-tester-2.0.jar;app/target/workshop-cli.jar" patmal.workshops.main.Main
+java -cp "lib/workshop-tester-3.0.jar;app/target/workshop-cli.jar" patmal.workshops.main.Main
 ```
 
 (On Linux / macOS use `:` instead of `;`.)

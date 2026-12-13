@@ -18,6 +18,10 @@ public class TeamManager
 {
     private static final Logger logger = LogManager.getLogger(TeamManager.class);
 
+    private static final int MIN_STUDENTS_IN_TEAM = 1;
+    private static final int MAX_STUDENTS_IN_TEAM = 3;
+    private static final int MAX_STUDENTS_PER_INSTRUCTOR = 5;
+
     private final WorkshopRepository repository;
 
     public TeamManager(WorkshopRepository repository)
@@ -27,9 +31,18 @@ public class TeamManager
 
     public TeamImpl createTeam(String name, WorkshopImpl workshop, List<String> members)
     {
-        if (members == null || members.isEmpty())
+        if (members == null || members.size() < MIN_STUDENTS_IN_TEAM)
         {
-            throw reject("A team must have at least one student");
+            throw reject("A team must have at least " + MIN_STUDENTS_IN_TEAM + " student(s)");
+        }
+        if (members.size() > MAX_STUDENTS_IN_TEAM)
+        {
+            throw reject("A team can have at most " + MAX_STUDENTS_IN_TEAM + " students, not " + members.size());
+        }
+        InstructorImpl instructor = (InstructorImpl) workshop.getInstructor();
+        if (instructor == null)
+        {
+            throw reject("The workshop " + workshop + " has no instructor yet - a team cannot register to it");
         }
 
         List<Student> teamStudents = new ArrayList<Student>();
@@ -49,6 +62,13 @@ public class TeamManager
                 throw reject("The student '" + studentId + "' is already in the team " + student.getTeamName());
             }
             teamStudents.add(student);
+        }
+
+        int studentsOfInstructor = getStudentsOfInstructor(instructor.getId()).size();
+        if (studentsOfInstructor + teamStudents.size() > MAX_STUDENTS_PER_INSTRUCTOR)
+        {
+            throw reject("The instructor " + instructor + " already has " + studentsOfInstructor + " students and can have at most "
+                    + MAX_STUDENTS_PER_INSTRUCTOR + " - a team of " + teamStudents.size() + " is too big");
         }
 
         TeamImpl team = new TeamImpl(repository.nextTeamId(), name, workshop, teamStudents);

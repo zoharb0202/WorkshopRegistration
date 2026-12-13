@@ -21,7 +21,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <workshops.api.version>2.0</workshops.api.version>
-        <workshop.tester.version>2.0</workshop.tester.version>
+        <workshop.tester.version>3.0</workshop.tester.version>
 
         <log4j.version>2.26.1</log4j.version>
         <commons-validator.version>1.11.0</commons-validator.version>

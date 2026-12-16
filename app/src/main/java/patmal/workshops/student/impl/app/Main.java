@@ -46,9 +46,9 @@ public class Main
             List<Student> students = system.importStudentDataFromFile(studentsFile);
             logger.info("{} students were imported from {}", students.size(), studentsFile);
 
-            system.createTeam("Alpha", java, Arrays.asList("s1", "s2"));
-            system.createTeam("Beta", web, Arrays.asList("s3"));
-            system.createTeam("Gamma", databases, Arrays.asList("s4", "s5"));
+            createTeam(system, "Alpha", java, "s1", "s2", "s3");
+            createTeam(system, "Beta", web, "s4");
+            createTeam(system, "Gamma", databases, "s5", "s6");
 
             logger.info("Demo data is ready: {} instructors, {} workshops, {} students ({} free), {} teams",
                     system.getInstructors().size(), system.getWorkshops().size(), system.getStudents().size(),
@@ -65,6 +65,18 @@ public class Main
             logger.info("The files were written to {}", instructorsFile.getAbsoluteFile().getParent());
         }
         logger.info("workshop-cli finished");
+    }
+
+    private static void createTeam(WorkshopSystem system, String name, Workshop workshop, String... members)
+    {
+        try
+        {
+            system.createTeam(name, workshop, Arrays.asList(members));
+        }
+        catch (IllegalArgumentException e)
+        {
+            logger.warn("The team {} was not created: {}", name, e.getMessage());
+        }
     }
 
     private static File getStudentsFile(String[] args)

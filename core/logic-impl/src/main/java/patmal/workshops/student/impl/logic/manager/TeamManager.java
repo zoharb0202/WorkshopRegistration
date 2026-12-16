@@ -1,8 +1,10 @@
 package patmal.workshops.student.impl.logic.manager;
 
+import jakarta.annotation.PostConstruct;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
@@ -21,27 +23,53 @@ public class TeamManager
 {
     private static final Logger logger = LogManager.getLogger(TeamManager.class);
 
-    private static final int MIN_STUDENTS_IN_TEAM = 1;
-    private static final int MAX_STUDENTS_IN_TEAM = 3;
-    private static final int MAX_STUDENTS_PER_INSTRUCTOR = 5;
-
     private final WorkshopRepository repository;
+    private final int minStudentsInTeam;
+    private final int maxStudentsInTeam;
+    private final int maxStudentsPerInstructor;
 
     @Autowired
-    public TeamManager(WorkshopRepository repository)
+    public TeamManager(WorkshopRepository repository,
+                       @Value("${team.min-students}") int minStudentsInTeam,
+                       @Value("${team.max-students}") int maxStudentsInTeam,
+                       @Value("${instructor.max-students}") int maxStudentsPerInstructor)
     {
         this.repository = repository;
+        this.minStudentsInTeam = minStudentsInTeam;
+        this.maxStudentsInTeam = maxStudentsInTeam;
+        this.maxStudentsPerInstructor = maxStudentsPerInstructor;
+    }
+
+    @PostConstruct
+    public void checkSettings()
+    {
+        if (minStudentsInTeam <= 0)
+        {
+            throw new IllegalStateException("team.min-students is " + minStudentsInTeam + " - a team must have at least one student");
+        }
+        if (maxStudentsInTeam < minStudentsInTeam)
+        {
+            throw new IllegalStateException("team.max-students (" + maxStudentsInTeam + ") is smaller than team.min-students ("
+                    + minStudentsInTeam + ")");
+        }
+        if (maxStudentsPerInstructor < minStudentsInTeam)
+        {
+            throw new IllegalStateException("instructor.max-students (" + maxStudentsPerInstructor
+                    + ") is smaller than team.min-students (" + minStudentsInTeam + ") - no team could ever register");
+        }
+        logger.info("Team settings: {} to {} students in a team, at most {} students per instructor",
+                minStudentsInTeam, maxStudentsInTeam, maxStudentsPerInstructor);
     }
 
     public TeamImpl createTeam(String name, WorkshopImpl workshop, List<String> members)
     {
-        if (members == null || members.size() < MIN_STUDENTS_IN_TEAM)
+        if (members == null || members.size() < minStudentsInTeam)
         {
-            throw reject("A team must have at least " + MIN_STUDENTS_IN_TEAM + " student(s)");
+            throw reject("A team must have at least " + minStudentsInTeam + " student(s)");
         }
-        if (members.size() > MAX_STUDENTS_IN_TEAM)
+        if (members.size() > maxStudentsInTeam)
         {
-            throw reject("A team can have at most " + MAX_STUDENTS_IN_TEAM + " students, not " + members.size());
+            throw reject("A team can have at most " + maxStudentsInTeam + " students, not " + members.size());
         }
         InstructorImpl instructor = (InstructorImpl) workshop.getInstructor();
         if (instructor == null)
@@ -69,10 +97,10 @@ public class TeamManager
         }
 
         int studentsOfInstructor = getStudentsOfInstructor(instructor.getId()).size();
-        if (studentsOfInstructor + teamStudents.size() > MAX_STUDENTS_PER_INSTRUCTOR)
+        if (studentsOfInstructor + teamStudents.size() > maxStudentsPerInstructor)
         {
             throw reject("The instructor " + instructor + " already has " + studentsOfInstructor + " students and can have at most "
-                    + MAX_STUDENTS_PER_INSTRUCTOR + " - a team of " + teamStudents.size() + " is too big");
+                    + maxStudentsPerInstructor + " - a team of " + teamStudents.size() + " is too big");
         }
 
         TeamImpl team = new TeamImpl(repository.nextTeamId(), name, workshop, teamStudents);

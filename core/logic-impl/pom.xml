@@ -20,6 +20,11 @@
         </dependency>
 
         <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>patmal.workshops.student.impl</groupId>
             <artifactId>model-impl</artifactId>
         </dependency>

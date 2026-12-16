@@ -24,6 +24,7 @@
         <workshop.tester.version>3.0</workshop.tester.version>
 
         <spring.version>6.2.19</spring.version>
+        <jakarta.annotation-api.version>2.1.1</jakarta.annotation-api.version>
         <log4j.version>2.26.1</log4j.version>
         <commons-validator.version>1.11.0</commons-validator.version>
         <gson.version>2.15.0</gson.version>
@@ -72,6 +73,12 @@
                 <version>${spring.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>jakarta.annotation</groupId>
+                <artifactId>jakarta.annotation-api</artifactId>
+                <version>${jakarta.annotation-api.version}</version>
             </dependency>
 
             <dependency>

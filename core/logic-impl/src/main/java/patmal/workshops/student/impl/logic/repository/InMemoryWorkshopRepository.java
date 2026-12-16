@@ -1,5 +1,6 @@
 package patmal.workshops.student.impl.logic.repository;
 
+import org.springframework.stereotype.Repository;
 import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.model.StudentImpl;
 import patmal.workshops.student.impl.model.TeamImpl;
@@ -10,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@Repository
 public class InMemoryWorkshopRepository implements WorkshopRepository
 {
     private final Map<String, InstructorImpl> instructors = new LinkedHashMap<String, InstructorImpl>();

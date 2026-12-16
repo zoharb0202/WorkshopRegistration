@@ -2,6 +2,8 @@ package patmal.workshops.student.impl.logic.manager;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.student.impl.logic.repository.WorkshopRepository;
 import patmal.workshops.student.impl.model.StudentImpl;
@@ -9,12 +11,14 @@ import patmal.workshops.student.impl.model.StudentImpl;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class StudentManager
 {
     private static final Logger logger = LogManager.getLogger(StudentManager.class);
 
     private final WorkshopRepository repository;
 
+    @Autowired
     public StudentManager(WorkshopRepository repository)
     {
         this.repository = repository;

@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import patmal.workshops.api.model.Person;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Team;
@@ -29,6 +31,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class ExportManager
 {
     private static final Logger logger = LogManager.getLogger(ExportManager.class);
@@ -41,6 +44,7 @@ public class ExportManager
 
     private final WorkshopRepository repository;
 
+    @Autowired
     public ExportManager(WorkshopRepository repository)
     {
         this.repository = repository;

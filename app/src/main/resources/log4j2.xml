@@ -9,6 +9,7 @@
 
     <Loggers>
         <Logger name="patmal.workshops.student.impl" level="${sys:workshop.log.level:-info}"/>
+        <Logger name="org.springframework.beans.factory.support.DefaultListableBeanFactory" level="${sys:spring.log.level:-debug}"/>
         <Root level="warn">
             <AppenderRef ref="Console"/>
         </Root>

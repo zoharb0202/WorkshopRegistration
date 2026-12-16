@@ -1,7 +1,8 @@
 package patmal.workshops.student.impl;
 
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import patmal.workshops.api.logic.WorkshopSystem;
-import patmal.workshops.student.impl.logic.WorkshopSystemImpl;
+import patmal.workshops.student.impl.logic.config.WorkshopConfig;
 
 public final class WorkshopSystemFactory
 {
@@ -11,6 +12,8 @@ public final class WorkshopSystemFactory
 
     public static WorkshopSystem create()
     {
-        return new WorkshopSystemImpl();
+        AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(WorkshopConfig.class);
+        context.registerShutdownHook();
+        return context.getBean(WorkshopSystem.class);
     }
 }

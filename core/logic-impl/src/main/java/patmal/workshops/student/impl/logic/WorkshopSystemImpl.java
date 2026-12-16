@@ -1,5 +1,7 @@
 package patmal.workshops.student.impl.logic;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
@@ -11,14 +13,13 @@ import patmal.workshops.student.impl.logic.manager.InstructorManager;
 import patmal.workshops.student.impl.logic.manager.StudentManager;
 import patmal.workshops.student.impl.logic.manager.TeamManager;
 import patmal.workshops.student.impl.logic.manager.WorkshopManager;
-import patmal.workshops.student.impl.logic.repository.InMemoryWorkshopRepository;
-import patmal.workshops.student.impl.logic.repository.WorkshopRepository;
 import patmal.workshops.student.impl.model.InstructorImpl;
 import patmal.workshops.student.impl.model.WorkshopImpl;
 
 import java.io.File;
 import java.util.List;
 
+@Component
 public class WorkshopSystemImpl implements WorkshopSystem
 {
     private final InstructorManager instructorManager;
@@ -28,15 +29,16 @@ public class WorkshopSystemImpl implements WorkshopSystem
     private final ExportManager exportManager;
     private final ImportManager importManager;
 
-    public WorkshopSystemImpl()
+    @Autowired
+    public WorkshopSystemImpl(InstructorManager instructorManager, StudentManager studentManager, WorkshopManager workshopManager,
+                              TeamManager teamManager, ExportManager exportManager, ImportManager importManager)
     {
-        WorkshopRepository repository = new InMemoryWorkshopRepository();
-        instructorManager = new InstructorManager(repository);
-        studentManager = new StudentManager(repository);
-        workshopManager = new WorkshopManager(repository);
-        teamManager = new TeamManager(repository);
-        exportManager = new ExportManager(repository);
-        importManager = new ImportManager(studentManager);
+        this.instructorManager = instructorManager;
+        this.studentManager = studentManager;
+        this.workshopManager = workshopManager;
+        this.teamManager = teamManager;
+        this.exportManager = exportManager;
+        this.importManager = importManager;
     }
 
     @Override

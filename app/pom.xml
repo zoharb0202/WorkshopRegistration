@@ -20,6 +20,11 @@
         </dependency>
 
         <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-core</artifactId>
             <scope>runtime</scope>
@@ -80,6 +85,7 @@
                             <classpathScope>test</classpathScope>
                             <arguments>
                                 <argument>-Dworkshop.log.level=error</argument>
+                                <argument>-Dspring.log.level=error</argument>
                                 <argument>-classpath</argument>
                                 <classpath/>
                                 <argument>patmal.workshops.main.Main</argument>
